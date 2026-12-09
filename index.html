@@ -497,9 +497,6 @@
             <button class="btn-icon" onclick="openLoyalty()" title="بطاقة الولاء">
                 <i class="fa-solid fa-star"></i>
             </button>
-            <button class="btn-icon" onclick="openAdmin()" title="لوحة الإدارة">
-                <i class="fa-solid fa-lock"></i>
-            </button>
         </div>
 
         <a href="#" class="brand-logo">
@@ -628,23 +625,6 @@
         <button class="submit-btn" onclick="checkLoyaltyFromDrawer()">عرض أختامي</button>
     </div>
 
-    <!-- ADMIN DRAWER -->
-    <div class="drawer" id="adminDrawer">
-        <div class="drawer-header">
-            <h3 class="drawer-title">لوحة الإدارة (الفواتير)</h3>
-            <button class="close-btn" onclick="closeAdmin()">&times;</button>
-        </div>
-        <div style="background: var(--text-navy); color: var(--bg-sage); padding: 15px; border-radius: 12px; margin-bottom: 15px; text-align: center;">
-            <div style="font-size: 14px; opacity: 0.8;">إجمالي المبيعات</div>
-            <div id="adminTotalRevenue" style="font-size: 24px; font-weight: bold; margin-top: 5px;">OMR 0.000</div>
-        </div>
-        <div id="adminOrdersList" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px;">
-            <!-- Orders rendered here -->
-        </div>
-        <button class="submit-btn" style="background: #e74c3c;" onclick="clearOrders()">
-            <i class="fa-solid fa-trash"></i> مسح السجلات
-        </button>
-    </div>
 
     <!-- TOAST NOTIFICATION -->
     <div class="toast" id="toast">تمت إضافة المنتج إلى السلة</div>
@@ -822,7 +802,6 @@
         function closeAllModals() {
             document.getElementById('cartDrawer').classList.remove('active');
             document.getElementById('settingsDrawer').classList.remove('active');
-            document.getElementById('adminDrawer').classList.remove('active');
             document.getElementById('loyaltyDrawer').classList.remove('active');
             document.getElementById('overlay').classList.remove('active');
         }
@@ -983,65 +962,6 @@
             document.getElementById('overlay').classList.remove('active');
         }
 
-        // ADMIN LOGIC (لوحة الإدارة)
-        function openAdmin() {
-            const pass = prompt('الرجاء إدخال كلمة المرور للوحة الإدارة:');
-            if (pass === '1234') {
-                renderAdmin();
-                document.getElementById('adminDrawer').classList.add('active');
-                document.getElementById('overlay').classList.add('active');
-            } else if (pass !== null) {
-                alert('كلمة المرور خاطئة!');
-            }
-        }
-
-        function closeAdmin() {
-            document.getElementById('adminDrawer').classList.remove('active');
-            document.getElementById('overlay').classList.remove('active');
-        }
-
-        function renderAdmin() {
-            const savedOrders = JSON.parse(localStorage.getItem('space_cafe_orders') || '[]');
-            const list = document.getElementById('adminOrdersList');
-            let totalRevenue = 0;
-            list.innerHTML = '';
-
-            if (savedOrders.length === 0) {
-                list.innerHTML = '<div style="text-align:center; padding: 20px; opacity: 0.6;">لا توجد طلبات سابقة</div>';
-            } else {
-                [...savedOrders].reverse().forEach(order => {
-                    totalRevenue += order.grandTotal;
-                    const d = new Date(order.timestamp);
-                    const dateStr = d.toLocaleDateString('ar-OM') + ' ' + d.toLocaleTimeString('ar-OM', {hour: '2-digit', minute:'2-digit'});
-
-                    const card = document.createElement('div');
-                    card.style.cssText = 'background: rgba(255,255,255,0.4); border: 1px solid var(--card-border); padding: 12px; border-radius: 12px; font-size: 13px; text-align: right;';
-                    
-                    let itemsHtml = order.items.map(i => `<div>${i.quantity}x ${i.name}</div>`).join('');
-
-                    card.innerHTML = `
-                        <div style="display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 8px;">
-                            <span>${order.customerName || 'عميل'} (درايف ثرو)</span>
-                            <span>OMR ${order.grandTotal.toFixed(3)}</span>
-                        </div>
-                        <div style="opacity: 0.8; margin-bottom: 8px; font-size: 11px;">${dateStr}</div>
-                        <div style="background: rgba(0,0,0,0.05); padding: 8px; border-radius: 6px;">
-                            ${itemsHtml}
-                        </div>
-                    `;
-                    list.appendChild(card);
-                });
-            }
-
-            document.getElementById('adminTotalRevenue').textContent = `OMR ${totalRevenue.toFixed(3)}`;
-        }
-
-        function clearOrders() {
-            if (confirm('هل أنت تأكد من مسح جميع سجلات الفواتير؟')) {
-                localStorage.removeItem('space_cafe_orders');
-                renderAdmin();
-            }
-        }
     </script>
 </body>
 </html>
