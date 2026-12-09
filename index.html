@@ -12,6 +12,20 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
+        /* LOYALTY CARD */
+        .loyalty-card { background:#C2CBB9; border-radius:18px; padding:22px 18px 14px; text-align:center; border:1px solid var(--card-border); }
+        .lc-title { font-family:var(--font-en); letter-spacing:3px; color:#22336B; font-size:22px; font-weight:300; margin-bottom:14px; }
+        .lc-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 40px; justify-items:center; }
+        .lc-slot { width:64px; height:64px; position:relative; margin:0 auto; }
+        .ls-star { width:100%; height:100%; fill:#4E514A; opacity:.35; transition:all .4s; }
+        .lc-slot.stamped .ls-star { fill:#22336B; opacity:1; transform:scale(1.08); }
+        .lc-free { margin-top:10px; width:74px; height:74px; }
+        .lc-free .ls-star { opacity:.55; }
+        .lc-free.ready .ls-star { fill:#22336B; opacity:1; animation: lcPulse 1.4s infinite; }
+        .lc-free-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#fff; letter-spacing:1px; }
+        .lc-moons { color:#22336B; margin-top:10px; font-size:14px; letter-spacing:2px; }
+        @keyframes lcPulse { 50% { transform:scale(1.12); } }
+
         :root {
             --bg-sage: #BAC3AC;
             --text-navy: #2D394C;
@@ -480,6 +494,9 @@
             <button class="btn-icon" onclick="openSettings()" title="إعدادات n8n Webhook" style="display: none;">
                 <i class="fa-solid fa-gear"></i>
             </button>
+            <button class="btn-icon" onclick="openLoyalty()" title="بطاقة الولاء">
+                <i class="fa-solid fa-star"></i>
+            </button>
             <button class="btn-icon" onclick="openAdmin()" title="لوحة الإدارة">
                 <i class="fa-solid fa-lock"></i>
             </button>
@@ -524,6 +541,7 @@
             <button class="cat-btn" onclick="filterCategory('SIGNATURES', this)">SIGNATURES</button>
             <button class="cat-btn" onclick="filterCategory('MATCHA', this)">MATCHA</button>
             <button class="cat-btn" onclick="filterCategory('TEA', this)">TEA</button>
+            <button class="cat-btn" onclick="filterCategory('SMOOTHIES', this)">SMOOTHIES</button>
             <button class="cat-btn" onclick="filterCategory('SWEETS', this)">SWEETS</button>
         </div>
     </div>
@@ -554,6 +572,11 @@
             <input type="text" id="custName" class="form-control" placeholder="أدخل اسمك هنا">
         </div>
         <div class="form-group">
+            <label>رقم الجوال (لبطاقة الولاء ✦ اختياري):</label>
+            <input type="tel" id="custPhone" class="form-control" dir="ltr" inputmode="numeric" placeholder="9XXXXXXX" onchange="lookupLoyalty(this.value)">
+            <div id="cartLoyaltyNote" style="font-size:13px; margin-top:6px;"></div>
+        </div>
+        <div class="form-group">
             <label>ملاحظات إضافية:</label>
             <input type="text" id="orderNotes" class="form-control" placeholder="بدون سكر، حليب لوز...">
         </div>
@@ -564,7 +587,7 @@
         </div>
 
         <button class="submit-btn" onclick="sendOrder()">
-            <i class="fa-brands fa-whatsapp"></i> إرسال الطلب إلى المقهى
+            <i class="fa-solid fa-paper-plane"></i> إرسال الطلب إلى المقهى
         </button>
     </div>
 
@@ -579,6 +602,30 @@
             <input type="url" id="webhookInput" class="form-control" dir="ltr" placeholder="https://n8n.yourdomain.com/webhook/...">
         </div>
         <button class="submit-btn" onclick="saveWebhook()">حفظ الرابط</button>
+    </div>
+
+    <!-- LOYALTY DRAWER -->
+    <div class="drawer" id="loyaltyDrawer">
+        <div class="drawer-header">
+            <h3 class="drawer-title">بطاقة الولاء</h3>
+            <button class="close-btn" onclick="closeLoyalty()">&times;</button>
+        </div>
+        <div class="loyalty-card">
+            <div class="lc-title">LOYALTY CARD</div>
+            <div class="lc-grid">
+                <div class="lc-slot" data-i="1"><svg viewBox="0 0 100 100" class="ls-star"><path d="M50 0 C54 38 62 46 100 50 C62 54 54 62 50 100 C46 62 38 54 0 50 C38 46 46 38 50 0Z"/></svg></div>
+                <div class="lc-slot" data-i="2"><svg viewBox="0 0 100 100" class="ls-star"><path d="M50 0 C54 38 62 46 100 50 C62 54 54 62 50 100 C46 62 38 54 0 50 C38 46 46 38 50 0Z"/></svg></div>
+                <div class="lc-slot" data-i="3"><svg viewBox="0 0 100 100" class="ls-star"><path d="M50 0 C54 38 62 46 100 50 C62 54 54 62 50 100 C46 62 38 54 0 50 C38 46 46 38 50 0Z"/></svg></div>
+                <div class="lc-slot" data-i="4"><svg viewBox="0 0 100 100" class="ls-star"><path d="M50 0 C54 38 62 46 100 50 C62 54 54 62 50 100 C46 62 38 54 0 50 C38 46 46 38 50 0Z"/></svg></div>
+            </div>
+            <div class="lc-slot lc-free" data-i="5"><svg viewBox="0 0 100 100" class="ls-star"><path d="M50 0 C54 38 62 46 100 50 C62 54 54 62 50 100 C46 62 38 54 0 50 C38 46 46 38 50 0Z"/></svg><span class="lc-free-label">FREE</span></div>
+            <div class="lc-moons">— · ☽ · ☽ · ◐ · ● · ◑ · ☾ · ☾ · —</div>
+        </div>
+        <p id="loyaltyMsg" style="text-align:center; margin:14px 0; font-size:14px;">اكتب رقم جوالك عشان تشوف أختامك. كل طلب فيه مشروب = ختم، و<b>المشروب الخامس مجاني</b> ✦</p>
+        <div class="form-group">
+            <input type="tel" id="loyaltyPhone" class="form-control" dir="ltr" inputmode="numeric" placeholder="9XXXXXXX">
+        </div>
+        <button class="submit-btn" onclick="checkLoyaltyFromDrawer()">عرض أختامي</button>
     </div>
 
     <!-- ADMIN DRAWER -->
@@ -613,6 +660,8 @@
             { id: 6, name: 'Spanish latte', category: 'COFFEE', price: 1.500 },
             { id: 7, name: 'Creamy Espresso', category: 'COFFEE', price: 1.600 },
             { id: 8, name: 'Frappuccino', category: 'COFFEE', price: 1.600 },
+            { id: 26, name: 'Flat white', category: 'COFFEE', price: 1.300 },
+            { id: 27, name: 'Mocha', category: 'COFFEE', price: 1.500 },
             { id: 9, name: 'v60', category: 'FILTER COFFEE', price: 1.700 },
             { id: 10, name: 'coldbrew', category: 'FILTER COFFEE', price: 1.700 },
             { id: 11, name: 'Space Brew', category: 'SIGNATURES', price: 1.800 },
@@ -621,22 +670,30 @@
             { id: 14, name: 'Matcha Strawbarry', category: 'MATCHA', price: 1.900 },
             { id: 15, name: 'Matcha Bluebarry', category: 'MATCHA', price: 1.900 },
             { id: 16, name: 'Matcha Ube', category: 'MATCHA', price: 2.000 },
+            { id: 28, name: 'Creamy matcha', category: 'MATCHA', price: 1.800 },
             { id: 17, name: 'Ice tea Peach', category: 'TEA', price: 1.500 },
             { id: 18, name: 'Ice tea Passion', category: 'TEA', price: 1.500 },
             { id: 19, name: 'Ice tea Mango', category: 'TEA', price: 1.500 },
             { id: 20, name: 'Hibiscus', category: 'TEA', price: 1.400 },
-            { id: 21, name: 'Cookies', category: 'SWEETS', price: 0.600 },
+            { id: 29, name: 'Smoothie Acai', category: 'SMOOTHIES', price: 1.700 },
+            { id: 21, name: 'Cookies', category: 'SWEETS', price: 1.500 },
             { id: 22, name: 'Bounty balls', category: 'SWEETS', price: 1.200 },
-            { id: 23, name: 'Mango trifle', category: 'SWEETS', price: 1.700 },
+            { id: 23, name: 'Mango trifle', category: 'SWEETS', price: 2.000 },
             { id: 24, name: 'Brownie', category: 'SWEETS', price: 1.500 },
             { id: 25, name: 'San Sebastian', category: 'SWEETS', price: 2.200 }
         ];
 
         let cart = [];
         
-        // رابط Production Webhook الجديد والرسمي لـ n8n الخاص بك
-        const DEFAULT_WEBHOOK_URL = "https://ydhycjd.app.n8n.cloud/webhook/35328820-8046-44de-aad4-931f0549467d";
+        // ===== إعدادات الاتصال (غيّر هذين السطرين فقط) =====
+        const API_URL = "https://script.google.com/macros/s/AKfycbxZMSD35NeZ7tDZytpXDa3BEVGJSaPVMNFjqfv7jXsX3_E3Y07rBPeCCmSu2pUxMEwjUg/exec";   // رابط Google Apps Script (Web app)
+        const CAFE_WHATSAPP = "96879948847";                // رقم واتساب المقهى
+        const DEFAULT_WEBHOOK_URL = API_URL;
+        const LOYALTY_URL = API_URL + "?action=loyalty";
+        const STAMPS_FOR_FREE = 4;   // 4 أختام ← المشروب الخامس مجاني
+        const NON_DRINK = ['SWEETS'];
         let webhookUrl = DEFAULT_WEBHOOK_URL;
+        let loyaltyStamps = null;    // عدد أختام العميل الحالي (من السيرفر)
 
         // INITIALIZE
         document.addEventListener('DOMContentLoaded', () => {
@@ -738,7 +795,10 @@
                 });
             }
 
+            const free = freeDrinkInCart();
+            if (free) total -= free.price;
             document.getElementById('cartTotal').textContent = `OMR ${total.toFixed(3)}`;
+            renderCartLoyaltyNote(free);
         }
 
         // MODAL TOGGLES
@@ -763,6 +823,7 @@
             document.getElementById('cartDrawer').classList.remove('active');
             document.getElementById('settingsDrawer').classList.remove('active');
             document.getElementById('adminDrawer').classList.remove('active');
+            document.getElementById('loyaltyDrawer').classList.remove('active');
             document.getElementById('overlay').classList.remove('active');
         }
 
@@ -791,15 +852,19 @@
 
             const name = document.getElementById('custName').value.trim() || 'عميل';
             const notes = document.getElementById('orderNotes').value.trim();
-            const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            let total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            const freeItem = freeDrinkInCart();
+            if (freeItem) total -= freeItem.price;
 
             const payload = {
                 cafe: "Space Cafe",
                 customerName: name,
                 orderType: "درايف ثرو",
                 notes: notes,
+                phone: normalizePhone(document.getElementById('custPhone').value),
                 items: cart.map(i => ({
                     name: i.name,
+                    category: i.category,
                     quantity: i.qty,
                     unitPrice: i.price,
                     totalPrice: parseFloat((i.price * i.qty).toFixed(3))
@@ -818,21 +883,104 @@
                 showToast('جاري إرسال الطلب...');
                 const response = await fetch(webhookUrl, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
 
-                if (response.ok) {
-                    alert('تم إرسال طلبك بنجاح إلى المقهى!');
+                let res = null;
+                try { res = await response.json(); } catch (e) {}
+                if (response.ok && res && res.ok) {
+                    let msg = 'تم تسجيل طلبك ✅\nالحين بينفتح واتساب — اضغط "إرسال" عشان يوصل الطلب للمقهى.';
+                    if (typeof res.stamps === 'number' && payload.phone) {
+                        loyaltyStamps = res.stamps;
+                        if (res.freeApplied) msg += '\n🎁 مشروبك الخامس مجاني — بالعافية!';
+                        else msg += `\n✦ أختامك الآن: ${res.stamps} من ${STAMPS_FOR_FREE}`;
+                    }
+                    const waText = res.text || '';
+                    const waPhone = res.whatsapp || CAFE_WHATSAPP;
+                    alert(msg);
                     cart = [];
                     updateCartUI();
                     toggleCart();
+                    window.location.href = `https://wa.me/${waPhone}?text=${encodeURIComponent(waText)}`;
                 } else {
                     alert('حدث خطأ أثناء الإرسال. يرجى المحاولة مرة أخرى.');
                 }
             } catch (err) {
-                alert('عذراً، فشل الاتصال بالخادم. يرجى التأكد من الاتصال بالإنترنت.');
+                // خطة بديلة: لو السيرفر ما رد، نرسل الطلب مباشرة على واتساب
+                const lines = payload.items.map(i => `• ${i.name} × ${i.quantity}`).join('\n');
+                const txt = `🚀 طلب جديد — Space Cafe\n👤 ${payload.customerName}\n\n${lines}\n💰 ${payload.grandTotal.toFixed(3)} ر.ع` + (payload.notes ? `\n📝 ${payload.notes}` : '');
+                alert('بنرسل طلبك عن طريق واتساب مباشرة — اضغط "إرسال".');
+                window.location.href = `https://wa.me/${CAFE_WHATSAPP}?text=${encodeURIComponent(txt)}`;
             }
+        }
+
+        // ===== LOYALTY (بطاقة الولاء) =====
+        function normalizePhone(v) {
+            let d = String(v || '').replace(/\D/g, '');
+            if (d.startsWith('00')) d = d.slice(2);
+            if (d.length === 8) d = '968' + d;
+            return d.length >= 11 ? d : '';
+        }
+
+        function freeDrinkInCart() {
+            if (loyaltyStamps === null || loyaltyStamps < STAMPS_FOR_FREE) return null;
+            const drinks = cart.filter(i => !NON_DRINK.includes(i.category));
+            if (!drinks.length) return null;
+            return drinks.reduce((a, b) => (b.price < a.price ? b : a));
+        }
+
+        function renderCartLoyaltyNote(free) {
+            const el = document.getElementById('cartLoyaltyNote');
+            if (!el) return;
+            if (loyaltyStamps === null) { el.textContent = ''; return; }
+            el.innerHTML = free
+                ? `🎁 <b>${free.name}</b> مجاني — هذا مشروبك الخامس!`
+                : `✦ عندك ${loyaltyStamps} من ${STAMPS_FOR_FREE} أختام`;
+        }
+
+        async function lookupLoyalty(raw) {
+            const phone = normalizePhone(raw);
+            if (!phone) { loyaltyStamps = null; updateCartUI(); return null; }
+            try {
+                const r = await fetch(`${LOYALTY_URL}&phone=${phone}`);
+                const j = await r.json();
+                loyaltyStamps = Number(j.stamps) || 0;
+            } catch (e) { loyaltyStamps = null; }
+            updateCartUI();
+            return loyaltyStamps;
+        }
+
+        function paintLoyaltyCard(n) {
+            document.querySelectorAll('#loyaltyDrawer .lc-slot').forEach(s => {
+                const i = Number(s.dataset.i);
+                s.classList.toggle('stamped', i <= 4 && i <= n);
+                s.classList.toggle('ready', i === 5 && n >= STAMPS_FOR_FREE);
+            });
+        }
+
+        async function checkLoyaltyFromDrawer() {
+            const raw = document.getElementById('loyaltyPhone').value;
+            const msg = document.getElementById('loyaltyMsg');
+            if (!normalizePhone(raw)) { msg.textContent = 'اكتب رقم جوال صحيح (8 أرقام).'; return; }
+            msg.textContent = 'جاري التحميل...';
+            const n = await lookupLoyalty(raw);
+            if (n === null) { msg.textContent = 'تعذر الاتصال، حاول بعد شوي.'; return; }
+            document.getElementById('custPhone').value = raw;
+            paintLoyaltyCard(n);
+            msg.innerHTML = n >= STAMPS_FOR_FREE
+                ? '🎁 <b>مشروبك الجاي مجاني!</b> اطلب الحين.'
+                : `عندك <b>${n}</b> من ${STAMPS_FOR_FREE} أختام — باقي ${STAMPS_FOR_FREE - n} ويصير المشروب الخامس مجاني ✦`;
+        }
+
+        function openLoyalty() {
+            document.getElementById('loyaltyDrawer').classList.add('active');
+            document.getElementById('overlay').classList.add('active');
+            paintLoyaltyCard(loyaltyStamps || 0);
+        }
+        function closeLoyalty() {
+            document.getElementById('loyaltyDrawer').classList.remove('active');
+            document.getElementById('overlay').classList.remove('active');
         }
 
         // ADMIN LOGIC (لوحة الإدارة)
